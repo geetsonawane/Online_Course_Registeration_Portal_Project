@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Course- Admin Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff9e6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4a5568;
+            margin-left: 1.5rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #3b82f6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #bfdbfe;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-danger {
+            background: #f97316;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ea580c;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #86efac;
+            color: #166534;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+            border: 1px solid #bfdbfe;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .admin-actions {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #bfdbfe;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            overflow-x: auto;
+            display: block;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #bfdbfe;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            margin: 0 0.2rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .edit-btn {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #2563eb;
+            transform: scale(1.05);
+        }
+
+        .delete-btn {
+            background: #f97316;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #ea580c;
+            transform: scale(1.05);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #86efac;
+            color: #166534;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            display: none;
+            z-index: 3000;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .login-container {
+            max-width: 450px;
+            margin: 100px auto;
+            background: white;
+            border-radius: 30px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.5s ease;
+            border: 1px solid #bfdbfe;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .welcome-banner {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #bfdbfe;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+            background: white;
+            border-radius: 15px;
+            border: 1px solid #bfdbfe;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+            table {
+                font-size: 0.85rem;
+            }
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">👑 EduPortal - Admin Portal</div>
+        <div class="nav-links">
+            <a href="/">🎓 Student Portal</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- Login Section -->
+    <div id="loginSection">
+        <div class="login-container">
+            <h2 style="text-align: center; margin-bottom: 1.5rem;">🔐 Admin Login</h2>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="adminUsername" required placeholder="Enter admin username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="adminPassword" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login to Dashboard</button>
+            </form>
+            <p style="text-align: center; margin-top: 1rem; color: #6b7280;">Demo Credentials: admin / admin123</p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard (Hidden until login) -->
+    <div id="adminDashboard" style="display: none;">
+        <div class="welcome-banner">
+            <h2>Welcome, Admin! 👑</h2>
+            <button class="btn btn-danger" onclick="adminLogout()" style="margin-top: 0.5rem;">🚪 Logout</button>
+        </div>
+
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCourses">0</div>
+                <div>📚 Total Courses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalStudents">0</div>
+                <div>👥 Total Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalEnrollments">0</div>
+                <div>📖 Total Enrollments</div>
+            </div>
+        </div>
+
+        <div class="admin-actions">
+            <h3>⚡ Quick Actions</h3>
+            <div class="action-grid">
+                <button class="action-btn" onclick="showAddCourseForm()">➕ Add Course</button>
+                <button class="action-btn" onclick="viewAllCourses()">📚 View All Courses</button>
+                <button class="action-btn" onclick="viewAllStudents()">👥 View Students</button>
+                <button class="action-btn" onclick="viewAllEnrollments()">📖 View Enrollments</button>
+            </div>
+        </div>
+
+        <div id="adminContent">
+            <p style="text-align: center; color: #6b7280; padding: 2rem;">Select an option to manage the portal</p>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Course Modal -->
+<div id="courseModal" class="modal">
+    <div class="modal-content">
+        <h2 id="courseModalTitle">➕ Add New Course</h2>
+        <form id="courseForm">
+            <input type="hidden" id="courseId">
+            <div class="form-group">
+                <label>Course Title *</label>
+                <input type="text" id="courseTitle" required placeholder="Enter course title">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="courseDescription" rows="3" placeholder="Describe what students will learn..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Duration</label>
+                <input type="text" id="courseDuration" placeholder="e.g., 8 weeks, 3 months">
+            </div>
+            <div class="form-group">
+                <label>Instructor</label>
+                <input type="text" id="courseInstructor" placeholder="Instructor name">
+            </div>
+            <div class="form-group">
+                <label>Capacity</label>
+                <input type="number" id="courseCapacity" placeholder="Maximum students">
+            </div>
+            <div class="form-actions" style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn" style="background: #e2e8f0; color: #4b5563;" onclick="closeCourseModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Course</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    let editingCourseId = null;
+
+    // ========== BACKEND API CONNECTIONS ==========
+
+    // Check if admin is logged in
+    async function checkAdminAuth() {
+        try {
+            const response = await fetch('/admin/api/check-auth');
+            const data = await response.json();
+            if(data.loggedIn) {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                loadStats();
+                viewAllCourses();
+            }
+        } catch(e) {
+            console.error('Auth check failed:', e);
+        }
+    }
+
+    // Admin Login
+    async function adminLogin() {
+        const username = document.getElementById('adminUsername').value;
+        const password = document.getElementById('adminPassword').value;
+        
+        if(!username || !password) {
+            showToast('❌ Please enter username and password!', true);
+            return;
+        }
+        
+        try {
+            showToast('🔄 Logging in...');
+            const response = await fetch('/admin/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await response.json();
+            if(data.success) {
+                showToast('✅ Login successful!');
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                loadStats();
+                viewAllCourses();
+            } else {
+                showToast('❌ ' + data.message, true);
+            }
+        } catch(e) {
+            console.error('Login error:', e);
+            showToast('❌ Connection failed! Make sure the server is running.', true);
+        }
+    }
+
+    // Admin Logout
+    async function adminLogout() {
+        try {
+            await fetch('/admin/api/logout', { method: 'POST' });
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.getElementById('adminLoginForm').reset();
+            document.getElementById('adminContent').innerHTML = '<p style="text-align: center; color: #6b7280; padding: 2rem;">Select an option to manage the portal</p>';
+            showToast('👋 Logged out successfully!');
+        } catch(e) {
+            console.error('Logout error:', e);
+        }
+    }
+
+    // Load statistics from backend
+    async function loadStats() {
+        try {
+            const response = await fetch('/admin/api/stats');
+            if(response.ok) {
+                const stats = await response.json();
+                document.getElementById('totalCourses').innerText = stats.totalCourses || 0;
+                document.getElementById('totalStudents').innerText = stats.totalStudents || 0;
+                document.getElementById('totalEnrollments').innerText = stats.totalEnrollments || 0;
+            } else {
+                console.error('Failed to load stats');
+            }
+        } catch(e) {
+            console.error('Stats load error:', e);
+        }
+    }
+
+    // Save course (Add or Update)
+    async function saveCourse() {
+        const courseData = {
+            title: document.getElementById('courseTitle').value,
+            description: document.getElementById('courseDescription').value,
+            duration: document.getElementById('courseDuration').value,
+            instructor: document.getElementById('courseInstructor').value,
+            capacity: parseInt(document.getElementById('courseCapacity').value) || 30,
+            category: 'programming'
+        };
+        
+        if(!courseData.title) {
+            showToast('❌ Course title is required!', true);
+            return;
+        }
+        
+        try {
+            let response;
+            if(editingCourseId) {
+                // Update existing course
+                response = await fetch(`/admin/api/courses/${editingCourseId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(courseData)
+                });
+            } else {
+                // Add new course
+                response = await fetch('/admin/api/courses', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(courseData)
+                });
+            }
+            
+            const data = await response.json();
+            if(data.success) {
+                showToast('✅ ' + data.message);
+                closeCourseModal();
+                viewAllCourses();
+                loadStats();
+            } else {
+                showToast('❌ ' + (data.message || 'Failed to save course!'), true);
+            }
+        } catch(e) {
+            console.error('Save course error:', e);
+            showToast('❌ Failed to save course!', true);
+        }
+    }
+
+    // Delete course
+    async function deleteCourse(courseId) {
+        if(!confirm('⚠️ Are you sure you want to delete this course? This will also remove all enrollments for this course.')) return;
+        
+        try {
+            const response = await fetch(`/admin/api/courses/${courseId}`, {
+                method: 'DELETE'
+            });
+            const data = await response.json();
+            if(data.success) {
+                showToast('✅ Course deleted successfully!');
+                viewAllCourses();
+                loadStats();
+            } else {
+                showToast('❌ ' + (data.message || 'Failed to delete course!'), true);
+            }
+        } catch(e) {
+            console.error('Delete course error:', e);
+            showToast('❌ Failed to delete course!', true);
+        }
+    }
+
+    // View all courses
+    async function viewAllCourses() {
+        try {
+            const response = await fetch('/admin/api/courses');
+            if(response.status === 401) {
+                showToast('❌ Please login again', true);
+                adminLogout();
+                return;
+            }
+            
+            const courses = await response.json();
+            if(courses.length === 0) {
+                document.getElementById('adminContent').innerHTML = `
+                    <div class="no-data">
+                        <p>📚 No courses available yet.</p>
+                        <button class="action-btn" onclick="showAddCourseForm()" style="margin-top: 1rem;">➕ Add Your First Course</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<h3>📚 All Courses</h3>';
+            html += '<div style="overflow-x: auto;">';
+            html += '<table><thead><tr>';
+            html += '<th>ID</th><th>Title</th><th>Description</th><th>Duration</th><th>Instructor</th><th>Capacity</th><th>Actions</th>';
+            html += '</tr></thead><tbody>';
+            
+            courses.forEach(course => {
+                html += `
+                    <tr>
+                        <td>${course.id}</td>
+                        <td><strong>${escapeHtml(course.title)}</strong></td>
+                        <td>${escapeHtml(course.description?.substring(0, 60) || '')}${course.description?.length > 60 ? '...' : ''}</td>
+                        <td>${escapeHtml(course.duration || '')}</td>
+                        <td>${escapeHtml(course.instructor || '')}</td>
+                        <td>${course.capacity || 0}</td>
+                        <td>
+                            <button class="edit-btn" onclick="editCourse(${course.id})">✏️ Edit</button>
+                            <button class="delete-btn" onclick="deleteCourse(${course.id})">🗑️ Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            document.getElementById('adminContent').innerHTML = html;
+        } catch(e) {
+            console.error('View courses error:', e);
+            document.getElementById('adminContent').innerHTML = '<div class="no-data">Error loading courses. Make sure server is running.</div>';
+        }
+    }
+
+    // View all students
+    async function viewAllStudents() {
+        try {
+            const response = await fetch('/admin/api/students');
+            if(response.status === 401) {
+                showToast('❌ Please login again', true);
+                adminLogout();
+                return;
+            }
+            
+            const students = await response.json();
+            if(students.length === 0) {
+                document.getElementById('adminContent').innerHTML = `
+                    <div class="no-data">
+                        <p>👥 No students registered yet.</p>
+                        <p>Students will appear here when they register.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<h3>👥 Registered Students</h3>';
+            html += '<div style="overflow-x: auto;">';
+            html += '<table><thead><tr>';
+            html += '<th>#</th><th>Student Name</th><th>Email Address</th><th>Member Since</th>';
+            html += '</tr></thead><tbody>';
+            
+            students.forEach((student, index) => {
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${escapeHtml(student.name)}</strong></td>
+                        <td>${escapeHtml(student.email)}</td>
+                        <td>${student.memberSince ? new Date(student.memberSince).toLocaleDateString() : 'New'}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            document.getElementById('adminContent').innerHTML = html;
+        } catch(e) {
+            console.error('View students error:', e);
+            document.getElementById('adminContent').innerHTML = '<div class="no-data">Error loading students.</div>';
+        }
+    }
+
+    // View all enrollments
+    async function viewAllEnrollments() {
+        try {
+            const response = await fetch('/admin/api/enrollments');
+            if(response.status === 401) {
+                showToast('❌ Please login again', true);
+                adminLogout();
+                return;
+            }
+            
+            const enrollments = await response.json();
+            if(enrollments.length === 0) {
+                document.getElementById('adminContent').innerHTML = `
+                    <div class="no-data">
+                        <p>📖 No enrollments yet.</p>
+                        <p>Enrollments will appear here when students register for courses.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<h3>📖 All Enrollments</h3>';
+            html += '<div style="overflow-x: auto;">';
+            html += '<table><thead><tr>';
+            html += '<th>#</th><th>Student Name</th><th>Student Email</th><th>Course</th><th>Enrollment Date</th><th>Status</th>';
+            html += '</tr></thead><tbody>';
+            
+            enrollments.forEach((enrollment, index) => {
+                let status = 'In Progress';
+                if(enrollment.isCompleted) status = '✅ Completed';
+                if(enrollment.isDropped) status = '❌ Dropped';
+                
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${escapeHtml(enrollment.student?.name || '')}</strong></td>
+                        <td>${escapeHtml(enrollment.student?.email || '')}</td>
+                        <td>${escapeHtml(enrollment.course?.title || '')}</td>
+                        <td>${enrollment.enrolledAt ? new Date(enrollment.enrolledAt).toLocaleDateString() : 'N/A'}</td>
+                        <td>${status}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            document.getElementById('adminContent').innerHTML = html;
+        } catch(e) {
+            console.error('View enrollments error:', e);
+            document.getElementById('adminContent').innerHTML = '<div class="no-data">Error loading enrollments.</div>';
+        }
+    }
+
+    // Show add course form
+    function showAddCourseForm() {
+        editingCourseId = null;
+        document.getElementById('courseModalTitle').innerText = '➕ Add New Course';
+        document.getElementById('courseForm').reset();
+        document.getElementById('courseId').value = '';
+        document.getElementById('courseModal').style.display = 'flex';
+    }
+
+    // Edit course
+    async function editCourse(courseId) {
+        try {
+            const response = await fetch('/admin/api/courses');
+            const courses = await response.json();
+            const course = courses.find(c => c.id === courseId);
+            if(course) {
+                editingCourseId = courseId;
+                document.getElementById('courseModalTitle').innerText = '✏️ Edit Course';
+                document.getElementById('courseId').value = course.id;
+                document.getElementById('courseTitle').value = course.title;
+                document.getElementById('courseDescription').value = course.description || '';
+                document.getElementById('courseDuration').value = course.duration || '';
+                document.getElementById('courseInstructor').value = course.instructor || '';
+                document.getElementById('courseCapacity').value = course.capacity || 30;
+                document.getElementById('courseModal').style.display = 'flex';
+            }
+        } catch(e) {
+            console.error('Edit course error:', e);
+            showToast('❌ Failed to load course details!', true);
+        }
+    }
+
+    // Close course modal
+    function closeCourseModal() {
+        document.getElementById('courseModal').style.display = 'none';
+        document.getElementById('courseForm').reset();
+        editingCourseId = null;
+    }
+
+    // Show toast message
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.style.background = isError ? '#f97316' : '#86efac';
+        toast.style.color = isError ? 'white' : '#166534';
+        toast.innerText = message;
+        toast.style.display = 'block';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+
+    // Escape HTML
+    function escapeHtml(text) {
+        if(!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Event Listeners
+    document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        adminLogin();
+    });
+
+    document.getElementById('courseForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        saveCourse();
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const courseModal = document.getElementById('courseModal');
+        if(event.target === courseModal) {
+            closeCourseModal();
+        }
+    }
+
+    // Check if admin is already logged in
+    checkAdminAuth();
+
+    // Auto refresh stats every 5 seconds when dashboard is visible
+    setInterval(() => {
+        if(document.getElementById('adminDashboard').style.display !== 'none') {
+            loadStats();
+        }
+    }, 5000);
+</script>
+</body>
+</html>

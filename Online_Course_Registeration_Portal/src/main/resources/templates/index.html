@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Course-Student Dashboard</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff9e6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(245, 250, 255, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links button {
+            text-decoration: none;
+            background: none;
+            border: none;
+            color: #4a5568;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .nav-links button:hover {
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .nav-links button.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+            color: white;
+        }
+
+        .admin-badge {
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+            color: white !important;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Search Bar Styles */
+        .search-container {
+            background: white;
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #bfdbfe;
+        }
+
+        .search-container i {
+            color: #3b82f6;
+            font-size: 1.2rem;
+        }
+
+        .search-container input {
+            flex: 1;
+            border: none;
+            padding: 0.8rem;
+            font-size: 1rem;
+            outline: none;
+            background: transparent;
+        }
+
+        .search-container input::placeholder {
+            color: #93c5fd;
+        }
+
+        .search-container button {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .search-container button:hover {
+            transform: scale(1.05);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #4a5568;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+            border: none;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #bfdbfe;
+            border-radius: 15px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f97316;
+            color: white;
+        }
+
+        .btn-success {
+            background: #86efac;
+            color: #166534;
+        }
+
+        .btn-warning {
+            background: #fde047;
+            color: #854d0e;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #bfdbfe;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+            border: 1px solid #bfdbfe;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 1rem;
+            color: #1f2937;
+            text-align: center;
+        }
+
+        canvas {
+            max-height: 300px;
+            width: 100% !important;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 0.5s ease;
+            border: 1px solid #bfdbfe;
+        }
+
+        .course-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            padding: 1.5rem;
+            color: white;
+        }
+
+        .card-header h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .description {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            min-height: 80px;
+        }
+
+        .course-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-badge {
+            background: #eff6ff;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #4b5563;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .welcome-section {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid #bfdbfe;
+        }
+
+        .welcome-text h2 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .logout-btn {
+            background: #f97316;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .switch-course-btn {
+            background: #fde047;
+            color: #854d0e;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .switch-course-btn:hover {
+            background: #facc15;
+            transform: translateY(-2px);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #86efac;
+            color: #166534;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            display: none;
+            z-index: 3000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 20px;
+            color: #6b7280;
+            border: 1px solid #bfdbfe;
+        }
+
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+            .welcome-section {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            .nav-container {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">🎓 EduPortal - Student Dashboard</div>
+        <div class="nav-links">
+            <button onclick="showSection('dashboard')" id="btnDashboard" class="active">📊 Dashboard</button>
+            <button onclick="showSection('courses')" id="btnCourses">📚 My Courses</button>
+            <button onclick="showSection('available')" id="btnAvailable">✨ Available Courses</button>
+            <a href="/admin" class="admin-badge">👑 Admin</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- Login Required Message -->
+    <div id="loginRequired" style="display: block;">
+        <div class="welcome-section" style="text-align: center; justify-content: center;">
+            <div>
+                <h2>🔐 Welcome to EduPortal!</h2>
+                <p style="margin: 1rem 0;">Please login to access your personalized dashboard</p>
+                <button class="btn btn-primary" onclick="showRegistrationModal()">Register / Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (Visible after login) -->
+    <div id="mainContent" style="display: none;">
+        
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="section active">
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h2>Welcome back, <span id="studentName">Student</span>! 🌟</h2>
+                    <p style="color: #6b7280;">Track your learning journey and achievements</p>
+                </div>
+                <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card" onclick="showSection('courses')">
+                    <div class="stat-number" id="totalEnrolled">0</div>
+                    <div class="stat-label">📚 Courses Enrolled</div>
+                </div>
+                <div class="stat-card" onclick="showSection('courses')">
+                    <div class="stat-number" id="completedCourses">0</div>
+                    <div class="stat-label">✅ Completed Courses</div>
+                </div>
+                <div class="stat-card" onclick="showSection('courses')">
+                    <div class="stat-number" id="droppedCourses">0</div>
+                    <div class="stat-label">❌ Dropped Courses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="overallProgress">0<span style="font-size: 1.5rem;">%</span></div>
+                    <div class="stat-label">📈 Overall Progress</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>📊 Course Progress Overview</h3>
+                    <canvas id="progressChart"></canvas>
+                    <div style="text-align: center; margin-top: 1rem; color: #6b7280;">
+                        <span style="display: inline-block; width: 12px; height: 12px; background: #86efac; border-radius: 50%; margin-right: 5px;"></span> Completed
+                        <span style="display: inline-block; width: 12px; height: 12px; background: #fde047; border-radius: 50%; margin-left: 15px; margin-right: 5px;"></span> In Progress
+                        <span style="display: inline-block; width: 12px; height: 12px; background: #f97316; border-radius: 50%; margin-left: 15px; margin-right: 5px;"></span> Dropped
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>🥧 Course Distribution</h3>
+                    <canvas id="distributionChart"></canvas>
+                    <div style="text-align: center; margin-top: 1rem; color: #6b7280;">
+                        Visual representation of your course portfolio
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar Section -->
+            <div class="chart-card">
+                <h3>📈 Overall Learning Progress</h3>
+                <div class="progress-bar" style="height: 20px; border-radius: 10px;">
+                    <div class="progress-fill" id="progressFill" style="width: 0%; height: 100%; border-radius: 10px;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                    <span>Started: 0%</span>
+                    <span id="progressPercentage">0% Complete</span>
+                    <span>Goal: 100%</span>
+                </div>
+                <div style="margin-top: 1rem; text-align: center; color: #6b7280;">
+                    <span id="completedCountText">0</span> of <span id="totalCountText">0</span> courses completed
+                </div>
+            </div>
+        </div>
+
+        <!-- My Courses Section -->
+        <div id="coursesSection" class="section">
+            <div class="chart-card">
+                <h2>📖 My Enrolled Courses</h2>
+                <div id="myCoursesList"></div>
+            </div>
+        </div>
+
+        <!-- Available Courses Section with Search -->
+        <div id="availableSection" class="section">
+            <div class="chart-card">
+                <h2>✨ Available Courses to Explore</h2>
+                
+                <!-- Search Bar -->
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search courses by title, instructor, or description..." onkeyup="filterCourses()">
+                    <button onclick="filterCourses()"><i class="fas fa-search"></i> Search</button>
+                    <button onclick="clearSearch()" style="background: #e2e8f0; color: #4b5563;">Clear</button>
+                </div>
+                
+                <!-- Filter Buttons -->
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterByCategory('all')">All Courses</button>
+                    <button class="filter-btn" onclick="filterByCategory('programming')">💻 Programming</button>
+                    <button class="filter-btn" onclick="filterByCategory('web')">🌐 Web Dev</button>
+                    <button class="filter-btn" onclick="filterByCategory('data')">📊 Data Science</button>
+                    <button class="filter-btn" onclick="filterByCategory('cloud')">☁️ Cloud</button>
+                </div>
+                
+                <div class="courses-grid" id="coursesGrid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Registration Modal (First) -->
+<div id="registrationModal" class="modal">
+    <div class="modal-content">
+        <h2>📝 Create Account</h2>
+        <form id="registrationForm">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="regName" required placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" id="regEmail" required placeholder="student@email.com">
+            </div>
+            <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="regPassword" required placeholder="Create a password">
+            </div>
+            <div class="form-group">
+                <label>Confirm Password *</label>
+                <input type="password" id="regConfirmPassword" required placeholder="Confirm your password">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Register & Continue</button>
+                <button type="button" class="btn" style="background: #e2e8f0; color: #4b5563; width: 100%; margin-top: 0.5rem;" onclick="closeRegistrationModal()">Cancel</button>
+            </div>
+            <p style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: #6b7280;">
+                Already have an account? <a href="#" onclick="switchToLogin()" style="color: #3b82f6;">Login here</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h2>🔐 Student Login</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" required placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" required placeholder="Enter your password">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                <button type="button" class="btn" style="background: #e2e8f0; color: #4b5563; width: 100%; margin-top: 0.5rem;" onclick="closeLoginModal()">Cancel</button>
+            </div>
+            <p style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: #6b7280;">
+                Don't have an account? <a href="#" onclick="switchToRegistration()" style="color: #3b82f6;">Register here</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+<!-- Switch Course Modal -->
+<div id="switchCourseModal" class="modal">
+    <div class="modal-content">
+        <h2>🔄 Switch Course</h2>
+        <p>Replace <strong id="oldCourseName"></strong> with a new course</p>
+        <div class="form-group">
+            <label>Select New Course</label>
+            <select id="newCourseSelect" class="form-group" style="width: 100%; padding: 0.8rem;"></select>
+        </div>
+        <div class="form-actions" style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem;">
+            <button type="button" class="btn" style="background: #e2e8f0; color: #4b5563;" onclick="closeSwitchModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="confirmSwitch()">Confirm Switch</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    // Chart instances
+    let progressChart = null;
+    let distributionChart = null;
+    let switchCourseData = null;
+    let currentFilter = 'all';
+    let currentSearchTerm = '';
+    let allCourses = [];
+    let currentStudent = null;
+
+    // ========== BACKEND API CONNECTIONS ==========
+
+    // Fetch all courses from backend
+    async function fetchCourses() {
+        try {
+            const response = await fetch('/api/courses');
+            if(response.ok) {
+                allCourses = await response.json();
+                // Add default categories if not present
+                allCourses.forEach(course => {
+                    if(!course.category) {
+                        if(course.title.toLowerCase().includes('java') || course.title.toLowerCase().includes('spring') || course.title.toLowerCase().includes('python'))
+                            course.category = 'programming';
+                        else if(course.title.toLowerCase().includes('web') || course.title.toLowerCase().includes('react'))
+                            course.category = 'web';
+                        else if(course.title.toLowerCase().includes('data') || course.title.toLowerCase().includes('machine'))
+                            course.category = 'data';
+                        else if(course.title.toLowerCase().includes('cloud') || course.title.toLowerCase().includes('aws'))
+                            course.category = 'cloud';
+                        else course.category = 'programming';
+                    }
+                });
+                if(currentStudent) {
+                    loadFilteredCourses();
+                }
+            } else {
+                console.error('Failed to fetch courses');
+            }
+        } catch(e) {
+            console.error('Error fetching courses:', e);
+            showToast('⚠️ Could not connect to server. Please make sure backend is running.', true);
+        }
+    }
+
+    // Check if student is logged in
+    async function checkLoginStatus() {
+        try {
+            const response = await fetch('/api/student-info');
+            if(response.ok) {
+                const student = await response.json();
+                if(student && student.id) {
+                    currentStudent = student;
+                    if(!currentStudent.enrolledCourses) currentStudent.enrolledCourses = [];
+                    if(!currentStudent.completedCourses) currentStudent.completedCourses = [];
+                    if(!currentStudent.droppedCourses) currentStudent.droppedCourses = [];
+                    showMainContent();
+                    fetchCourses();
+                    fetchMyEnrollments();
+                }
+            }
+        } catch(e) {
+            console.error('Error checking login status:', e);
+        }
+    }
+
+    // Fetch student's enrolled courses
+    async function fetchMyEnrollments() {
+        try {
+            const response = await fetch('/api/my-courses');
+            if(response.ok) {
+                const enrollments = await response.json();
+                if(enrollments && currentStudent) {
+                    currentStudent.enrolledCourses = enrollments.map(e => e.course);
+                    currentStudent.completedCourses = enrollments.filter(e => e.isCompleted).map(e => e.course.id);
+                    currentStudent.droppedCourses = enrollments.filter(e => e.isDropped).map(e => e.course.id);
+                    updateDashboard();
+                    showMyCourses();
+                }
+            }
+        } catch(e) {
+            console.error('Error fetching enrollments:', e);
+        }
+    }
+
+    // Register new student
+    async function registerStudent(name, email, password) {
+        try {
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password })
+            });
+            const data = await response.json();
+            if(data.success) {
+                showToast('✅ Registration successful! Please login.');
+                closeRegistrationModal();
+                showLoginModal();
+                return true;
+            } else {
+                showToast('❌ ' + data.message, true);
+                return false;
+            }
+        } catch(e) {
+            showToast('❌ Registration failed!', true);
+            return false;
+        }
+    }
+
+    // Login student
+    async function loginStudent(email, password) {
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await response.json();
+            if(data.success) {
+                currentStudent = data.student;
+                if(!currentStudent.enrolledCourses) currentStudent.enrolledCourses = [];
+                if(!currentStudent.completedCourses) currentStudent.completedCourses = [];
+                if(!currentStudent.droppedCourses) currentStudent.droppedCourses = [];
+                showToast('✅ Welcome back!');
+                closeLoginModal();
+                showMainContent();
+                fetchCourses();
+                fetchMyEnrollments();
+                return true;
+            } else {
+                showToast('❌ ' + data.message, true);
+                return false;
+            }
+        } catch(e) {
+            showToast('❌ Login failed!', true);
+            return false;
+        }
+    }
+
+    // Enroll in a course
+    async function enrollInCourse(courseId, courseTitle) {
+        try {
+            const response = await fetch('/api/enroll', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ courseId })
+            });
+            const data = await response.json();
+            if(data.success) {
+                showToast(`✅ Successfully enrolled in ${courseTitle}!`);
+                fetchMyEnrollments();
+                loadFilteredCourses();
+                return true;
+            } else {
+                showToast('❌ ' + data.message, true);
+                return false;
+            }
+        } catch(e) {
+            showToast('❌ Enrollment failed!', true);
+            return false;
+        }
+    }
+
+    // Drop a course
+    async function dropFromCourse(courseId, courseTitle) {
+        if(!confirm(`Are you sure you want to drop ${courseTitle}?`)) return;
+        try {
+            const response = await fetch('/api/drop', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ courseId })
+            });
+            const data = await response.json();
+            if(data.success) {
+                showToast(`❌ Dropped ${courseTitle}`);
+                fetchMyEnrollments();
+                loadFilteredCourses();
+                return true;
+            } else {
+                showToast('❌ ' + data.message, true);
+                return false;
+            }
+        } catch(e) {
+            showToast('❌ Failed to drop course!', true);
+            return false;
+        }
+    }
+
+    // Mark course as complete
+    async function markCourseComplete(courseId, courseTitle) {
+        try {
+            const response = await fetch('/api/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ courseId })
+            });
+            const data = await response.json();
+            if(data.success) {
+                showToast(`🎉 Congratulations! You completed ${courseTitle}!`);
+                fetchMyEnrollments();
+                return true;
+            } else {
+                showToast('❌ ' + data.message, true);
+                return false;
+            }
+        } catch(e) {
+            showToast('❌ Failed to mark as complete!', true);
+            return false;
+        }
+    }
+
+    // Logout
+    async function logoutStudent() {
+        try {
+            await fetch('/api/logout', { method: 'POST' });
+            currentStudent = null;
+            document.getElementById('loginRequired').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'none';
+            showToast('👋 Logged out successfully!');
+        } catch(e) {
+            console.error('Logout error:', e);
+        }
+    }
+
+    // ========== UI FUNCTIONS ==========
+
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.style.background = isError ? '#f97316' : '#86efac';
+        toast.style.color = isError ? 'white' : '#166534';
+        toast.innerText = message;
+        toast.style.display = 'block';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+
+    function showRegistrationModal() {
+        document.getElementById('registrationModal').style.display = 'flex';
+    }
+
+    function closeRegistrationModal() {
+        document.getElementById('registrationModal').style.display = 'none';
+        document.getElementById('registrationForm').reset();
+    }
+
+    function showLoginModal() {
+        document.getElementById('loginModal').style.display = 'flex';
+    }
+
+    function closeLoginModal() {
+        document.getElementById('loginModal').style.display = 'none';
+        document.getElementById('loginForm').reset();
+    }
+
+    function switchToLogin() {
+        closeRegistrationModal();
+        showLoginModal();
+    }
+
+    function switchToRegistration() {
+        closeLoginModal();
+        showRegistrationModal();
+    }
+
+    function showMainContent() {
+        document.getElementById('loginRequired').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+        updateDashboard();
+    }
+
+    function logout() {
+        logoutStudent();
+    }
+
+    function updateCharts() {
+        const enrolledCount = currentStudent?.enrolledCourses?.length || 0;
+        const completedCount = currentStudent?.completedCourses?.length || 0;
+        const droppedCount = currentStudent?.droppedCourses?.length || 0;
+        const inProgressCount = enrolledCount - completedCount;
+        
+        if(progressChart) progressChart.destroy();
+        const progressCtx = document.getElementById('progressChart').getContext('2d');
+        progressChart = new Chart(progressCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Completed', 'In Progress', 'Dropped'],
+                datasets: [{
+                    label: 'Course Count',
+                    data: [completedCount, inProgressCount, droppedCount],
+                    backgroundColor: ['#86efac', '#fde047', '#f97316'],
+                    borderColor: ['#4ade80', '#facc15', '#ea580c'],
+                    borderWidth: 2,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { position: 'top' } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+        
+        if(distributionChart) distributionChart.destroy();
+        const distributionCtx = document.getElementById('distributionChart').getContext('2d');
+        distributionChart = new Chart(distributionCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Completed', 'In Progress', 'Dropped'],
+                datasets: [{
+                    data: [completedCount, inProgressCount, droppedCount],
+                    backgroundColor: ['#86efac', '#fde047', '#f97316'],
+                    borderColor: 'white',
+                    borderWidth: 2
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    function updateDashboard() {
+        if(!currentStudent) return;
+        const enrolledCount = currentStudent.enrolledCourses?.length || 0;
+        const completedCount = currentStudent.completedCourses?.length || 0;
+        const droppedCount = currentStudent.droppedCourses?.length || 0;
+        const progress = enrolledCount > 0 ? Math.round((completedCount / enrolledCount) * 100) : 0;
+        
+        document.getElementById('studentName').innerText = currentStudent.name;
+        document.getElementById('totalEnrolled').innerText = enrolledCount;
+        document.getElementById('completedCourses').innerText = completedCount;
+        document.getElementById('droppedCourses').innerText = droppedCount;
+        document.getElementById('overallProgress').innerHTML = `${progress}<span style="font-size: 1.5rem;">%</span>`;
+        document.getElementById('progressFill').style.width = `${progress}%`;
+        document.getElementById('progressPercentage').innerHTML = `${progress}% Complete`;
+        document.getElementById('completedCountText').innerText = completedCount;
+        document.getElementById('totalCountText').innerText = enrolledCount;
+        updateCharts();
+    }
+
+    function filterCourses() {
+        currentSearchTerm = document.getElementById('searchInput').value.toLowerCase();
+        loadFilteredCourses();
+    }
+
+    function clearSearch() {
+        document.getElementById('searchInput').value = '';
+        currentSearchTerm = '';
+        loadFilteredCourses();
+    }
+
+    function filterByCategory(category) {
+        currentFilter = category;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        loadFilteredCourses();
+    }
+
+    function loadFilteredCourses() {
+        const coursesGrid = document.getElementById('coursesGrid');
+        if(!coursesGrid) return;
+        coursesGrid.innerHTML = '';
+        
+        let filteredCourses = allCourses.filter(course => {
+            const isEnrolled = currentStudent?.enrolledCourses?.some(c => c.id === course.id);
+            if(isEnrolled) return false;
+            
+            if(currentFilter !== 'all' && course.category !== currentFilter) return false;
+            
+            if(currentSearchTerm) {
+                return course.title.toLowerCase().includes(currentSearchTerm) ||
+                       course.instructor.toLowerCase().includes(currentSearchTerm) ||
+                       course.description.toLowerCase().includes(currentSearchTerm);
+            }
+            return true;
+        });
+        
+        if(filteredCourses.length === 0) {
+            coursesGrid.innerHTML = '<div class="no-results"><i class="fas fa-search" style="font-size: 3rem; margin-bottom: 1rem;"></i><p>No courses found matching your search.</p><button class="btn btn-primary" onclick="clearSearch()" style="margin-top: 1rem;">Clear Search</button></div>';
+            return;
+        }
+        
+        filteredCourses.forEach(course => {
+            const card = `
+                <div class="course-card">
+                    <div class="card-header">
+                        <h3>${escapeHtml(course.title)}</h3>
+                        <div>👨‍🏫 ${escapeHtml(course.instructor)}</div>
+                    </div>
+                    <div class="card-body">
+                        <p class="description">${escapeHtml(course.description)}</p>
+                        <div class="course-meta">
+                            <span class="meta-badge">⏱️ ${escapeHtml(course.duration)}</span>
+                            <span class="meta-badge">👥 ${course.capacity} seats</span>
+                            <span class="meta-badge">🏷️ ${getCategoryIcon(course.category)} ${course.category}</span>
+                        </div>
+                        <button class="btn btn-primary" onclick="enrollCourse(${course.id}, '${escapeHtml(course.title)}')">📝 Enroll Now</button>
+                    </div>
+                </div>
+            `;
+            coursesGrid.innerHTML += card;
+        });
+    }
+
+    function getCategoryIcon(category) {
+        const icons = {
+            'programming': '💻',
+            'web': '🌐',
+            'data': '📊',
+            'cloud': '☁️'
+        };
+        return icons[category] || '📚';
+    }
+
+    function enrollCourse(courseId, courseTitle) {
+        enrollInCourse(courseId, courseTitle);
+    }
+
+    function showSwitchModal(courseId, courseTitle) {
+        switchCourseData = { oldId: courseId, oldTitle: courseTitle };
+        document.getElementById('oldCourseName').innerText = courseTitle;
+        
+        const select = document.getElementById('newCourseSelect');
+        const availableCourses = allCourses.filter(c => 
+            c.id !== courseId && !currentStudent.enrolledCourses.some(ec => ec.id === c.id)
+        );
+        
+        if(availableCourses.length === 0) {
+            showToast('No other courses available to switch to!', true);
+            return;
+        }
+        
+        select.innerHTML = availableCourses.map(c => `<option value="${c.id}">${c.title} (${c.duration}) - ${c.instructor}</option>`).join('');
+        document.getElementById('switchCourseModal').style.display = 'flex';
+    }
+
+    function closeSwitchModal() {
+        document.getElementById('switchCourseModal').style.display = 'none';
+        switchCourseData = null;
+    }
+
+    async function confirmSwitch() {
+        const newCourseId = parseInt(document.getElementById('newCourseSelect').value);
+        const newCourse = allCourses.find(c => c.id === newCourseId);
+        
+        if(newCourse && switchCourseData) {
+            await dropFromCourse(switchCourseData.oldId, switchCourseData.oldTitle);
+            await enrollInCourse(newCourseId, newCourse.title);
+            closeSwitchModal();
+            fetchMyEnrollments();
+        }
+    }
+
+    function showMyCourses() {
+        const myCoursesList = document.getElementById('myCoursesList');
+        
+        if(!currentStudent?.enrolledCourses || currentStudent.enrolledCourses.length === 0) {
+            myCoursesList.innerHTML = '<div style="text-align: center; padding: 2rem;"><p>📝 You haven\'t enrolled in any courses yet.</p><button class="btn btn-primary" onclick="showSection(\'available\')">Browse Available Courses</button></div>';
+            return;
+        }
+        
+        myCoursesList.innerHTML = '<div class="courses-grid">';
+        currentStudent.enrolledCourses.forEach(course => {
+            const isCompleted = currentStudent.completedCourses?.includes(course.id);
+            
+            myCoursesList.innerHTML += `
+                <div class="course-card">
+                    <div class="card-header">
+                        <h3>${escapeHtml(course.title)}</h3>
+                        <div>👨‍🏫 ${escapeHtml(course.instructor)}</div>
+                    </div>
+                    <div class="card-body">
+                        <p class="description">${escapeHtml(course.description)}</p>
+                        <div class="course-meta">
+                            <span class="meta-badge">⏱️ ${escapeHtml(course.duration)}</span>
+                            <span class="meta-badge">📅 Enrolled: ${new Date().toLocaleDateString()}</span>
+                        </div>
+                        ${!isCompleted ? `
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${Math.random() * 60 + 20}%"></div>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <button class="btn btn-success" onclick="markComplete(${course.id}, '${escapeHtml(course.title)}')">✅ Mark as Complete</button>
+                                <button class="btn btn-danger" onclick="dropCourse(${course.id}, '${escapeHtml(course.title)}')">❌ Drop Course</button>
+                                <button class="switch-course-btn" onclick="showSwitchModal(${course.id}, '${escapeHtml(course.title)}')">🔄 Switch Course</button>
+                            </div>
+                        ` : `
+                            <div style="margin-top: 1rem;">
+                                <span class="meta-badge" style="background: #86efac; color: #166534;">✅ Completed 🎉</span>
+                                <button class="switch-course-btn" style="margin-top: 0.5rem;" onclick="showSwitchModal(${course.id}, '${escapeHtml(course.title)}')">🔄 Switch Course</button>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        });
+        myCoursesList.innerHTML += '</div>';
+    }
+
+    function markComplete(courseId, courseTitle) {
+        markCourseComplete(courseId, courseTitle);
+    }
+
+    function dropCourse(courseId, courseTitle) {
+        dropFromCourse(courseId, courseTitle);
+    }
+
+    function showSection(section) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(`${section}Section`).classList.add('active');
+        
+        document.querySelectorAll('.nav-links button').forEach(btn => btn.classList.remove('active'));
+        if(section === 'dashboard') document.getElementById('btnDashboard').classList.add('active');
+        if(section === 'courses') document.getElementById('btnCourses').classList.add('active');
+        if(section === 'available') document.getElementById('btnAvailable').classList.add('active');
+        
+        if(section === 'courses') showMyCourses();
+        if(section === 'available') loadFilteredCourses();
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Event Listeners
+    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        const confirmPassword = document.getElementById('regConfirmPassword').value;
+        
+        if(password !== confirmPassword) {
+            showToast('❌ Passwords do not match!', true);
+            return;
+        }
+        
+        if(password.length < 4) {
+            showToast('❌ Password must be at least 4 characters!', true);
+            return;
+        }
+        
+        registerStudent(name, email, password);
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        loginStudent(email, password);
+    });
+
+    window.onclick = function(event) {
+        const registrationModal = document.getElementById('registrationModal');
+        const loginModal = document.getElementById('loginModal');
+        const switchModal = document.getElementById('switchCourseModal');
+        if(event.target === registrationModal) closeRegistrationModal();
+        if(event.target === loginModal) closeLoginModal();
+        if(event.target === switchModal) closeSwitchModal();
+    }
+    
+    
+    //-----lasts part mru ----
+    // Update the updateDashboard function in index.html
+async function updateDashboard() {
+    if(!currentStudent) return;
+    
+    try {
+        // Fetch enrollment stats from new endpoint
+        const statsResponse = await fetch('/api/enrollment-stats');
+        const stats = await statsResponse.json();
+        
+        // Update statistics cards
+        document.getElementById('totalEnrolled').innerText = stats.totalEnrolled || 0;
+        document.getElementById('completedCourses').innerText = stats.completed || 0;
+        document.getElementById('droppedCourses').innerText = stats.dropped || 0;
+        document.getElementById('overallProgress').innerHTML = `${stats.progress || 0}<span style="font-size: 1.5rem;">%</span>`;
+        document.getElementById('progressFill').style.width = `${stats.progress || 0}%`;
+        document.getElementById('progressPercentage').innerHTML = `${stats.progress || 0}% Complete`;
+        
+        // Also fetch my courses to get the list for display
+        const coursesResponse = await fetch('/api/my-courses');
+        const enrollments = await coursesResponse.json();
+        const activeEnrollments = enrollments; // These are only active (not dropped)
+        
+        document.getElementById('completedCountText').innerText = stats.completed || 0;
+        document.getElementById('totalCountText').innerText = activeEnrollments.length;
+        
+        // Update student name
+        document.getElementById('studentName').innerText = currentStudent.name;
+        
+        // Update charts with correct data
+        const enrolledCount = stats.totalEnrolled || 0;
+        const completedCount = stats.completed || 0;
+        const droppedCount = stats.dropped || 0;
+        const inProgressCount = enrolledCount - completedCount - droppedCount;
+        
+        if(progressChart) progressChart.destroy();
+        const progressCtx = document.getElementById('progressChart').getContext('2d');
+        progressChart = new Chart(progressCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Completed', 'In Progress', 'Dropped'],
+                datasets: [{
+                    label: 'Course Count',
+                    data: [completedCount, inProgressCount, droppedCount],
+                    backgroundColor: ['#86efac', '#fde047', '#f97316'],
+                    borderColor: ['#4ade80', '#facc15', '#ea580c'],
+                    borderWidth: 2,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { position: 'top' } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+        
+        if(distributionChart) distributionChart.destroy();
+        const distributionCtx = document.getElementById('distributionChart').getContext('2d');
+        distributionChart = new Chart(distributionCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Completed', 'In Progress', 'Dropped'],
+                datasets: [{
+                    data: [completedCount, inProgressCount, droppedCount],
+                    backgroundColor: ['#86efac', '#fde047', '#f97316'],
+                    borderColor: 'white',
+                    borderWidth: 2
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } }
+        });
+        
+    } catch(e) {
+        console.error('Error updating dashboard:', e);
+    }
+}
+    
+    
+    //----
+    
+    
+    // Update the dropFromCourse function
+async function dropFromCourse(courseId, courseTitle) {
+    if(!confirm(`Are you sure you want to drop ${courseTitle}?`)) return;
+    try {
+        const response = await fetch('/api/drop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ courseId })
+        });
+        const data = await response.json();
+        if(data.success) {
+            showToast(`❌ Dropped ${courseTitle}`);
+            // Refresh both my courses and dashboard stats
+            await fetchMyEnrollments();
+            await updateDashboard();  // This will refresh the stats including dropped count
+            loadFilteredCourses();
+            return true;
+        } else {
+            showToast('❌ ' + data.message, true);
+            return false;
+        }
+    } catch(e) {
+        showToast('❌ Failed to drop course!', true);
+        return false;
+    }
+}
+    // Initialize
+    checkLoginStatus();
+</script>
+</body>
+</html>
